@@ -42,6 +42,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/jobs/**").hasRole("EMPLOYER")
                         .requestMatchers(HttpMethod.PATCH, "/api/jobs/**").hasRole("EMPLOYER")
                         .requestMatchers(HttpMethod.DELETE, "/api/jobs/**").hasRole("EMPLOYER")
+                        // Application rules
+                        .requestMatchers(HttpMethod.POST, "/api/applications").hasRole("STUDENT")
+                        .requestMatchers("/api/applications/mine").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.DELETE, "/api/applications/**").hasRole("STUDENT")
+                        .requestMatchers("/api/applications/job/**").hasRole("EMPLOYER")
+                        .requestMatchers(HttpMethod.PATCH, "/api/applications/**").hasRole("EMPLOYER")
                         // Later increments: role-based rules go here, e.g.
                         // .requestMatchers("/api/jobs/**").hasAnyRole("STUDENT", "EMPLOYER")
                         .anyRequest().authenticated())

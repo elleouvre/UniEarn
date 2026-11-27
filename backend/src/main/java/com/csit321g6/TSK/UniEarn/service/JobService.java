@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import com.csit321g6.TSK.UniEarn.repository.ApplicationRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,14 +24,17 @@ public class JobService {
     private final JobRepository jobRepository;
     private final UserRepository userRepository;
     private final EmployerRepository employerRepository;
+    private final ApplicationRepository applicationRepository;
 
     public JobService(JobRepository jobRepository,
-                      UserRepository userRepository,
-                      EmployerRepository employerRepository) {
-        this.jobRepository = jobRepository;
-        this.userRepository = userRepository;
-        this.employerRepository = employerRepository;
-    }
+                  UserRepository userRepository,
+                  EmployerRepository employerRepository,
+                  ApplicationRepository applicationRepository) {
+    this.jobRepository = jobRepository;
+    this.userRepository = userRepository;
+    this.employerRepository = employerRepository;
+    this.applicationRepository = applicationRepository;
+}
 
     /** CREATE */
     @Transactional
@@ -85,6 +89,10 @@ public class JobService {
     @Transactional
     public void delete(String email, Long id) {
         Job job = findOwnedJob(email, id);
+        if (applicationRepository.existsByJob(job)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            "This job already has applications. Close it instead of deleting it.");
+}
         jobRepository.delete(job);
     }
 
