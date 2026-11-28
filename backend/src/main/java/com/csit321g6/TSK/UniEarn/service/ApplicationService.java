@@ -20,18 +20,21 @@ public class ApplicationService {
     private final StudentRepository studentRepository;
     private final EmployerRepository employerRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public ApplicationService(ApplicationRepository applicationRepository,
-                              JobRepository jobRepository,
-                              StudentRepository studentRepository,
-                              EmployerRepository employerRepository,
-                              UserRepository userRepository) {
-        this.applicationRepository = applicationRepository;
-        this.jobRepository = jobRepository;
-        this.studentRepository = studentRepository;
-        this.employerRepository = employerRepository;
-        this.userRepository = userRepository;
-    }
+                          JobRepository jobRepository,
+                          StudentRepository studentRepository,
+                          EmployerRepository employerRepository,
+                          UserRepository userRepository,
+                          NotificationService notificationService) {
+    this.applicationRepository = applicationRepository;
+    this.jobRepository = jobRepository;
+    this.studentRepository = studentRepository;
+    this.employerRepository = employerRepository;
+    this.userRepository = userRepository;
+    this.notificationService = notificationService;
+}
 
     /** CREATE: a student applies to an open job. */
     @Transactional
@@ -49,7 +52,10 @@ public class ApplicationService {
         application.setJob(job);
         application.setStatus(ApplicationStatus.PENDING);
         application.setAppliedDate(LocalDate.now());
-        return toResponse(applicationRepository.save(application));
+        Application saved = applicationRepository.save(application);
+        notificationService.notify(job.getEmployer().getUser(), NotificationType.APPLICATION_UPDATE,
+                student.getUser().getName() + " applied to your job: " + job.getTitle());
+        return toResponse(saved);
     }
 
     /** READ: the student's own applications, optionally filtered by status. */
@@ -134,7 +140,10 @@ public class ApplicationService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, errorMessage);
         }
         a.setStatus(to);
-        return toResponse(applicationRepository.save(a));
+        Application saved = applicationRepository.save(a);
+        notificationService.notify(a.getStudent().getUser(), NotificationType.APPLICATION_UPDATE,
+                "Your application for " + a.getJob().getTitle() + " is now " + to.name());
+        return toResponse(saved);
     }
 
     private void requireJobOwner(Employer employer, Job job) {
