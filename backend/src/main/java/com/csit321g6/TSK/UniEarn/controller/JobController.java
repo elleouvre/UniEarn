@@ -20,46 +20,51 @@ public class JobController {
         this.jobService = jobService;
     }
 
-    /** CREATE (employers only) */
+    // C-create (employers only)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public JobResponse create(Authentication auth, @Valid @RequestBody JobRequest request) {
         return jobService.create(auth.getName(), request);
     }
 
-    /** READ list: any logged-in user. Example: /api/jobs?keyword=barista&skill=Tutoring */
+    // R-read list, any logged in user. filters are optional: keyword, skill, minPay, maxPay, location
     @GetMapping
-    public List<JobResponse> list(@RequestParam(required = false) String keyword,
-                                  @RequestParam(required = false) String skill) {
-        return jobService.search(keyword, skill);
+    public List<JobResponse> list(Authentication auth,
+                                  @RequestParam(required = false) String keyword,
+                                  @RequestParam(required = false) String skill,
+                                  @RequestParam(required = false) Double minPay,
+                                  @RequestParam(required = false) Double maxPay,
+                                  @RequestParam(required = false) String location,
+                                  @RequestParam(required = false) Boolean fitsMySchedule) {
+        return jobService.search(auth.getName(), keyword, skill, minPay, maxPay, location, fitsMySchedule);
     }
 
-    /** READ: the logged-in employer's own jobs (employers only) */
+    // R-read the logged-in employer's own jobs (employers only)
     @GetMapping("/mine")
     public List<JobResponse> mine(Authentication auth) {
         return jobService.mine(auth.getName());
     }
 
-    /** READ one */
+    // R-read one, students also see the conflict fields
     @GetMapping("/{id}")
-    public JobResponse get(@PathVariable Long id) {
-        return jobService.get(id);
+    public JobResponse get(Authentication auth, @PathVariable Long id) {
+        return jobService.get(auth.getName(), id);
     }
 
-    /** UPDATE (owner employer only) */
+    // U-update (owner employer only)
     @PutMapping("/{id}")
     public JobResponse update(Authentication auth, @PathVariable Long id,
                               @Valid @RequestBody JobRequest request) {
         return jobService.update(auth.getName(), id, request);
     }
 
-    /** UPDATE status to CLOSED (owner employer only) */
+    // U-update status to CLOSED (owner employer only)
     @PatchMapping("/{id}/close")
     public JobResponse close(Authentication auth, @PathVariable Long id) {
         return jobService.close(auth.getName(), id);
     }
 
-    /** DELETE (owner employer only) */
+    // D-delete (owner employer only)
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(Authentication auth, @PathVariable Long id) {
