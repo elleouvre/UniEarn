@@ -21,19 +21,22 @@ public class ApplicationService {
     private final EmployerRepository employerRepository;
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+    private final ExperienceService experienceService;
 
     public ApplicationService(ApplicationRepository applicationRepository,
                           JobRepository jobRepository,
                           StudentRepository studentRepository,
                           EmployerRepository employerRepository,
                           UserRepository userRepository,
-                          NotificationService notificationService) {
+                          NotificationService notificationService,
+                          ExperienceService experienceService) {
     this.applicationRepository = applicationRepository;
     this.jobRepository = jobRepository;
     this.studentRepository = studentRepository;
     this.employerRepository = employerRepository;
     this.userRepository = userRepository;
     this.notificationService = notificationService;
+    this.experienceService = experienceService;
 }
 
     /** CREATE: a student applies to an open job. */
@@ -111,9 +114,11 @@ public class ApplicationService {
     /** UPDATE: ACCEPTED -> COMPLETED (this is where ratings, badges and experience start later). */
     @Transactional
     public ApplicationResponse complete(String email, Long id) {
-        return changeStatus(email, id, ApplicationStatus.ACCEPTED, ApplicationStatus.COMPLETED,
-                "Only accepted applications can be marked completed");
-    }
+    ApplicationResponse response = changeStatus(email, id, ApplicationStatus.ACCEPTED, ApplicationStatus.COMPLETED,
+            "Only accepted applications can be marked completed");
+    experienceService.createForCompletedApplication(id);   // NEW
+    return response;
+}
 
     /** DELETE: a student withdraws their own PENDING application. */
     @Transactional
