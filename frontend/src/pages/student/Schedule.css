@@ -1,0 +1,60 @@
+/* ---------- weekly schedule ---------- */
+.week {
+  display: grid;
+  grid-template-columns: 52px repeat(6, 1fr);
+  gap: 6px;
+}
+.week .hours {
+  position: relative;
+}
+.week .hours span {
+  position: absolute;
+  right: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  transform: translateY(-50%);
+}
+.week .day {
+  position: relative;
+  border-left: 1px solid var(--line);
+}
+.week .day h5 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: left;
+  padding-left: 6px;
+}
+.week .col {
+  position: relative;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 44px;
+}
+.block {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  overflow: hidden;
+  border: 0;
+  text-align: left;
+}
+.block b {
+  display: block;
+  font-size: 12px;
+}
+.block.class {
+  background: #dde1fb;
+  color: var(--navy-2);
+  cursor: pointer;
+}
+.block.class:hover {
+  outline: 2px solid var(--navy-3);
+}
+.block.free {
+  background: #dff5e7;
+  color: var(--green);
+}

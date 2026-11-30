@@ -1,0 +1,52 @@
+/* ---------- filter panel (slide-over) ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 26, 64, 0.35);
+  z-index: 40;
+}
+.panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 350px;
+  background: #fff;
+  z-index: 41;
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  box-shadow: -8px 0 30px rgba(17, 26, 64, 0.15);
+}
+.panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.panel h2 {
+  font-family: 'Lora', serif;
+  font-size: 22px;
+}
+.panel .group {
+  margin-bottom: 18px;
+}
+.panel .group > small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.panel .chip {
+  padding: 6px 13px;
+  font-size: 12px;
+}
+.panel footer {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 12px;
+  padding-top: 16px;
+}
