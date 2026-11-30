@@ -48,6 +48,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/applications/**").hasRole("STUDENT")
                         .requestMatchers("/api/applications/job/**").hasRole("EMPLOYER")
                         .requestMatchers(HttpMethod.PATCH, "/api/applications/**").hasRole("EMPLOYER")
+                                                // Verification rules
+                        .requestMatchers(HttpMethod.POST, "/api/verification").hasRole("EMPLOYER")
+                        .requestMatchers("/api/verification/mine").hasRole("EMPLOYER")
+                        .requestMatchers("/api/verification").hasRole("ADMIN")
+                        .requestMatchers("/api/verification/**").hasRole("ADMIN")
                         // Later increments: role-based rules go here, e.g.
                         // .requestMatchers("/api/jobs/**").hasAnyRole("STUDENT", "EMPLOYER")
                         .anyRequest().authenticated())
