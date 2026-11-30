@@ -79,6 +79,9 @@ public class UserService {
     @Transactional
     public UserResponse updateProfile(String email, UpdateProfileRequest req) {
         User user = findUser(email);
+        if (user.getRole() == Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admin accounts have no profile to edit");
+        }
         user.setName(req.name().trim());
 
         if (user.getRole() == Role.STUDENT) {

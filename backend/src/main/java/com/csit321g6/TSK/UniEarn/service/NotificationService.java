@@ -38,10 +38,11 @@ public class NotificationService {
     @Transactional
     public void notify(User user, NotificationType type, String message) {
         UserSettings s = settingsRepository.findByUserId(user.getId()).orElse(null);
-        boolean enabled = switch (type) {
+            boolean enabled = switch (type) {
             case APPLICATION_UPDATE -> s == null || s.isNotifyApplicationUpdates();
             case BADGE -> s == null || s.isNotifyBadges();
             case NEW_JOB -> s == null || s.isNotifyNewJobs();
+            case VERIFICATION -> true;
         };
         if (!enabled) {
             return;
