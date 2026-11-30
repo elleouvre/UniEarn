@@ -32,6 +32,7 @@ import com.csit321g6.TSK.UniEarn.repository.ApplicationRepository;
 import com.csit321g6.TSK.UniEarn.repository.ClassScheduleRepository;
 import com.csit321g6.TSK.UniEarn.repository.EmployerRepository;
 import com.csit321g6.TSK.UniEarn.repository.JobRepository;
+import com.csit321g6.TSK.UniEarn.repository.SavedJobRepository;
 import com.csit321g6.TSK.UniEarn.repository.StudentRepository;
 import com.csit321g6.TSK.UniEarn.repository.UserRepository;
 
@@ -48,6 +49,7 @@ public class JobService {
     private final StudentRepository studentRepository;
     private final ClassScheduleRepository classScheduleRepository;
     private final NotificationService notificationService;
+    private final SavedJobRepository savedJobRepository;
 
     public JobService(JobRepository jobRepository,
                       UserRepository userRepository,
@@ -55,7 +57,8 @@ public class JobService {
                       ApplicationRepository applicationRepository,
                       StudentRepository studentRepository,
                       ClassScheduleRepository classScheduleRepository,
-                      NotificationService notificationService) {
+                      NotificationService notificationService,
+                      SavedJobRepository savedJobRepository) {
         this.jobRepository = jobRepository;
         this.userRepository = userRepository;
         this.employerRepository = employerRepository;
@@ -63,6 +66,7 @@ public class JobService {
         this.studentRepository = studentRepository;
         this.classScheduleRepository = classScheduleRepository;
         this.notificationService = notificationService;
+        this.savedJobRepository = savedJobRepository;
     }
 
     /** CREATE */
@@ -144,6 +148,7 @@ public class JobService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "This job already has applications. Close it instead of deleting it.");
         }
+        savedJobRepository.deleteByJobId(id);   // no leftover saved jobs when a job is deleted
         jobRepository.delete(job);
     }
 
