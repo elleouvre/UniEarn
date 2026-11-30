@@ -12,4 +12,7 @@ public interface ClassScheduleRepository extends JpaRepository<ClassSchedule, Lo
     List<ClassSchedule> findByStudentId(Long studentId);
 
     List<ClassSchedule> findByStudentIdAndDayOfWeek(Long studentId, DayOfWeek dayOfWeek);
+
+    // Used when a student account is deleted (class_schedules has no database foreign key).
+    void deleteByStudentId(Long studentId);
 }

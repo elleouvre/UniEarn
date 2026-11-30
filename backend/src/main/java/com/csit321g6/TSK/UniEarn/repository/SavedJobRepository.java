@@ -14,4 +14,9 @@ public interface SavedJobRepository extends JpaRepository<SavedJob, Long> {
     boolean existsByStudentIdAndJobId(Long studentId, Long jobId);
 
     Optional<SavedJob> findByStudentIdAndJobId(Long studentId, Long jobId);
+
+    // Used when an account or a job is deleted (saved_jobs has no database foreign keys).
+    void deleteByStudentId(Long studentId);
+
+    void deleteByJobId(Long jobId);
 }
