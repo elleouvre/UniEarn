@@ -1,60 +1,84 @@
-// small formatting helpers shared by every page
+// small helpers for dates, times and money. backend values can be strings or arrays, so both are handled.
 
-// same order + spelling as java DayOfWeek
 export const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']
+export const dayShort = (d) => d.charAt(0) + d.slice(1, 3).toLowerCase() // MONDAY -> Mon
 
-// "MONDAY" -> "Monday"
-export const cap = (s) => (s ? s.charAt(0) + s.slice(1).toLowerCase() : '')
-// "MONDAY" -> "Mon"
-export const dayShort = (d) => cap(d).slice(0, 3)
-
-// "08:30" or "08:30:00" -> 510 (minutes). null if empty
 export function toMin(t) {
-  if (!t) return null
-  const [h, m] = String(t).split(':').map(Number)
-  return h * 60 + (m || 0)
+  if (t == null) return null
+  if (typeof t === 'number') return t // already minutes
+  if (Array.isArray(t)) return t[0] * 60 + (t[1] || 0)
+  const [h, m] = String(t).split(':')
+  return Number(h) * 60 + Number(m || 0)
 }
 
-// 510 -> "8:30 AM", 480 -> "8 AM"
-export function fmtTime(min) {
-  if (min == null) return ''
-  const h = Math.floor(min / 60)
-  const m = min % 60
+export function fmtTime(t) {
+  const m = toMin(t)
+  if (m == null) return ''
+  const h = Math.floor(m / 60)
+  const mm = m % 60
   const ap = h >= 12 ? 'PM' : 'AM'
-  const h12 = h % 12 || 12
-  return m ? `${h12}:${String(m).padStart(2, '0')} ${ap}` : `${h12} ${ap}`
+  const h12 = h % 12 === 0 ? 12 : h % 12
+  return mm === 0 ? `${h12} ${ap}` : `${h12}:${String(mm).padStart(2, '0')} ${ap}`
 }
 
-// "08:00:00", "12:00:00" -> "8 AM – 12 PM"
-export const fmtRange = (start, end) => `${fmtTime(toMin(start))} – ${fmtTime(toMin(end))}`
+export const fmtRange = (a, b) => `${fmtTime(a)} – ${fmtTime(b)}`
 
-// 75 -> "₱75"
-export const peso = (n) => (n == null || n === '' ? '₱—' : `₱${Number(n).toLocaleString('en-PH')}`)
+// "06:00:00" -> "06:00" for <input type="time">
+export const toInputTime = (t) => {
+  const m = toMin(t)
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+}
 
-// iso date -> "Nov 3, 2026"
-export const shortDate = (d) =>
-  d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
+export function parseDate(v) {
+  if (!v) return null
+  if (Array.isArray(v)) return new Date(v[0], v[1] - 1, v[2], v[3] || 0, v[4] || 0)
+  const s = String(v)
+  return new Date(s.length === 10 ? `${s}T00:00:00` : s)
+}
 
-// iso date -> "5m ago", "21h ago", "3d ago"
-export function timeAgo(d) {
+export function timeAgo(v) {
+  const d = parseDate(v)
   if (!d) return ''
-  const s = Math.max(0, (Date.now() - new Date(d).getTime()) / 1000)
-  if (s < 60) return 'just now'
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`
-  if (s < 86400 * 30) return `${Math.floor(s / 86400)}d ago`
-  return shortDate(d)
+  const mins = Math.floor((Date.now() - d.getTime()) / 60000)
+  if (mins < 1) return 'Just now'
+  if (mins < 60) return `${mins}m ago`
+  const hrs = Math.floor(mins / 60)
+  if (hrs < 24) return `${hrs}h ago`
+  return `${Math.floor(hrs / 24)}d ago`
 }
 
-// the shift line for a job: "Mon, Wed 8 AM – 12 PM", else the free text schedule
+export function shortDate(v) {
+  const d = parseDate(v)
+  return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''
+}
+
+export function monthYear(v) {
+  const d = parseDate(v)
+  return d ? d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : ''
+}
+
+export const peso = (n) => `₱${Number(n).toLocaleString('en-PH', { maximumFractionDigits: 2 })}`
+export const initial = (s) => (s ? String(s).trim().charAt(0).toUpperCase() : '?')
+export const cap = (s) => (s ? s.charAt(0) + s.slice(1).toLowerCase() : '')
+
+// "Mon – Fri" when the days are in a row, otherwise "Mon, Wed, Sat"
+export function daysLabel(days) {
+  if (!days || days.length === 0) return ''
+  const sorted = DAYS.filter((d) => days.includes(d))
+  const idx = sorted.map((d) => DAYS.indexOf(d))
+  const run = idx.every((v, i) => i === 0 || v === idx[i - 1] + 1)
+  if (sorted.length > 2 && run) return `${dayShort(sorted[0])} – ${dayShort(sorted[sorted.length - 1])}`
+  return sorted.map(dayShort).join(', ')
+}
+
+// one line for a job's work time, falls back to the free-text schedule
 export function jobShift(job) {
-  if (job?.workDays?.length && job.startTime && job.endTime) {
-    const days = DAYS.filter((d) => job.workDays.includes(d)).map(dayShort).join(', ')
-    return `${days} ${fmtRange(job.startTime, job.endTime)}`
+  if (job.startTime && job.endTime && job.workDays?.length) {
+    return `${daysLabel(job.workDays)}, ${fmtRange(job.startTime, job.endTime)}`
   }
-  return job?.schedule || 'Flexible'
+  return job.schedule || 'Flexible'
 }
 
-// all the job's text in lowercase, used by the client-side filters
-export const jobText = (job) =>
-  [job?.title, job?.description, job?.schedule, job?.skill, job?.location].filter(Boolean).join(' ').toLowerCase()
+// all the searchable text of a job, used for the filter chips the backend has no field for
+export const jobText = (j) =>
+  `${j.title} ${j.description} ${j.schedule} ${j.location} ${j.skill} ${j.companyName}`.toLowerCase()

@@ -1,33 +1,30 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 
-// GET a path and keep { data, loading, error, reload }. pass null as path to skip the call
-function useFetch(path, query) {
+// loads data from the api. pass null as the path to skip. reload() fetches again.
+export default function useFetch(path, query) {
   const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(!!path)
+  const [loading, setLoading] = useState(Boolean(path))
   const [error, setError] = useState('')
-  const [tick, setTick] = useState(0)
-  const key = JSON.stringify(query || {}) // so a new {} each render doesn't refetch forever
+  const key = path ? path + JSON.stringify(query || {}) : ''
 
-  useEffect(() => {
-    if (!path) {
-      setLoading(false)
-      return
-    }
-    let cancelled = false
+  const load = useCallback(async () => {
+    if (!path) return
     setLoading(true)
     setError('')
-    api(path, { query: JSON.parse(key) })
-      .then((res) => !cancelled && setData(res))
-      .catch((err) => !cancelled && setError(err.message))
-      .finally(() => !cancelled && setLoading(false))
-    return () => {
-      cancelled = true
+    try {
+      setData(await api(path, { query }))
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setLoading(false)
     }
-  }, [path, key, tick])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
 
-  const reload = useCallback(() => setTick((t) => t + 1), [])
-  return { data, loading, error, reload }
+  useEffect(() => {
+    load()
+  }, [load])
+
+  return { data, loading, error, reload: load, setData }
 }
-
-export default useFetch

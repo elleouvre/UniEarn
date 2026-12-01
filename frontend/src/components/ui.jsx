@@ -1,75 +1,87 @@
-// tiny shared pieces used across pages
+import { initial } from '../utils/format'
 
-const initials = (name = '') =>
-  name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('') || '?'
+export const Loading = ({ text = 'Loading...' }) => <div className="loading">{text}</div>
+export const ErrorNote = ({ text }) => (text ? <div className="error">{text}</div> : null)
+export const OkNote = ({ text }) => (text ? <div className="ok">{text}</div> : null)
+export const Empty = ({ title, text, children }) => (
+  <div className="empty">
+    <b style={{ color: 'var(--navy-2)' }}>{title}</b>
+    {text && <p style={{ marginTop: 6 }}>{text}</p>}
+    {children}
+  </div>
+)
 
-export function Avatar({ name, size, square }) {
-  return <div className={`avatar ${size || ''} ${square ? 'square' : ''}`}>{initials(name)}</div>
-}
+export const Avatar = ({ name, size = '', square = false }) => (
+  <span className={`avatar ${size} ${square ? 'square' : ''}`}>{initial(name)}</span>
+)
 
-export function Pill({ color = 'gray', children }) {
-  return <span className={`pill ${color}`}>{children}</span>
-}
+export const Pill = ({ color = 'gray', children }) => <span className={`pill ${color}`}>{children}</span>
 
-// status enum -> colored pill (applications, jobs, verification)
-const STATUS_COLOR = {
-  PENDING: 'yellow',
-  ACCEPTED: 'green',
-  APPROVED: 'green',
-  OPEN: 'green',
-  REJECTED: 'red',
-  CLOSED: 'gray',
-}
-export function StatusPill({ status }) {
-  return <Pill color={STATUS_COLOR[status] || 'gray'}>{status ? status.charAt(0) + status.slice(1).toLowerCase() : '—'}</Pill>
-}
-
-export const Loading = () => <div className="loading">Loading...</div>
-
-export function Empty({ title, text }) {
+export function Toggle({ on, onChange, label }) {
   return (
-    <div className="empty">
-      <h3>{title}</h3>
-      {text && <p style={{ marginTop: 6 }}>{text}</p>}
-    </div>
+    <button
+      type="button"
+      className={`toggle ${on ? 'on' : ''}`}
+      aria-pressed={on}
+      aria-label={label}
+      onClick={() => onChange(!on)}
+    />
   )
 }
 
-// render nothing when there's no message
-export const ErrorNote = ({ text }) => (text ? <div className="error">{text}</div> : null)
-export const OkNote = ({ text }) => (text ? <div className="ok">{text}</div> : null)
+const STATUS_COLOR = {
+  PENDING: 'yellow',
+  ACCEPTED: 'green',
+  REJECTED: 'red',
+  COMPLETED: 'gray',
+  OPEN: 'green',
+  CLOSED: 'gray',
+  APPROVED: 'green',
+}
+const STATUS_TEXT = {
+  PENDING: 'Pending',
+  ACCEPTED: 'Accepted',
+  REJECTED: 'Rejected',
+  COMPLETED: 'Completed',
+  OPEN: 'Active',
+  CLOSED: 'Closed',
+  APPROVED: 'Approved',
+}
+export const StatusPill = ({ status }) => (
+  <Pill color={STATUS_COLOR[status] || 'gray'}>{STATUS_TEXT[status] || status}</Pill>
+)
+
+export const LevelPill = ({ level }) => (
+  <Pill color={String(level).toLowerCase()}>{level.charAt(0) + level.slice(1).toLowerCase()}</Pill>
+)
+
+export const badgeInitials = (skill) =>
+  skill
+    .split(/\s+/)
+    .map((w) => w.charAt(0).toUpperCase())
+    .slice(0, 2)
+    .join('')
+
+export function BadgeCircle({ badge, size = '' }) {
+  return <div className={`badge-circle ${badge.level.toLowerCase()} ${size}`}>{badgeInitials(badge.skill)}</div>
+}
 
 export function Modal({ title, onClose, children }) {
   return (
-    <div className="modal-wrap" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        {title && <h2>{title}</h2>}
+    <div className="modal-wrap" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal">
+        <h2>{title}</h2>
         {children}
       </div>
     </div>
   )
 }
 
-export function Toggle({ on, onChange, label }) {
+export function StarRow({ value }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={!!on}
-      aria-label={label}
-      className={`toggle ${on ? 'on' : ''}`}
-      onClick={() => onChange(!on)}
-    />
+    <span>
+      {'★'.repeat(Math.round(value))}
+      {'☆'.repeat(5 - Math.round(value))}
+    </span>
   )
-}
-
-// badge level circle. size: sm | xl
-export function BadgeCircle({ badge, size }) {
-  const level = (badge?.level || 'BRONZE').toLowerCase()
-  return <div className={`badge-circle ${level} ${size || ''}`}>{initials(badge?.skill)}</div>
 }
