@@ -1,6 +1,5 @@
 import './AuthShell.css'
 import { Link } from 'react-router-dom'
-import Logo from './Logo'
 
 // navy panel on the left, form on the right. used by sign up, login and the forgot password screens
 function AuthShell({ children }) {
@@ -8,7 +7,12 @@ function AuthShell({ children }) {
     <div className="auth">
       <div className="auth-left">
         <Link to="/">
-          <Logo />
+          <span className="brand">
+            <img src="/logo.png" alt="" />
+            <span>
+              Uni<b>Earn</b>
+            </span>
+          </span>
         </Link>
         <h2>
           Your next shift fits

@@ -87,7 +87,7 @@ function JobDetails() {
       </div>
 
       <div className="grid-2" style={{ gridTemplateColumns: '1fr 300px' }}>
-        <div className="card" style={{ minHeight: 320 }}>
+        <div className="card">
           <h3 style={{ fontSize: 16 }}>About the role</h3>
           <p style={{ color: 'var(--muted)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{job.description}</p>
         </div>

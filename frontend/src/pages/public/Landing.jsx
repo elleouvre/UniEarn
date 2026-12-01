@@ -1,6 +1,5 @@
 import './Landing.css'
 import { Link } from 'react-router-dom'
-import Logo from '../../components/Logo'
 import { Pill } from '../../components/ui'
 
 // sample listings shown on the home page (illustration only, the real ones need a login)
@@ -33,7 +32,12 @@ function Landing() {
   return (
     <div>
       <header className="nav-top">
-        <Logo />
+        <span className="brand">
+          <img src="/logo.png" alt="" />
+          <span>
+            Uni<b>Earn</b>
+          </span>
+        </span>
         <nav>
           <a
             href="#how"

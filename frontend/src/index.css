@@ -64,8 +64,28 @@ textarea {
   color: var(--text);
 }
 
+/* ---------- logo + wordmark (always on navy) ---------- */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Lora', Georgia, serif;
+  font-weight: 700;
+  font-size: 22px;
+  color: #fff;
+  letter-spacing: -0.2px;
+}
+.brand img {
+  width: 40px;
+  height: 40px;
+}
+.brand b {
+  color: var(--gold);
+}
+
 /* ---------- buttons ---------- */
 .btn {
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
   border: 1px solid var(--line);
   background: #fff;
   color: var(--navy-2);
@@ -92,6 +112,7 @@ textarea {
 }
 .btn.gold:hover {
   background: var(--gold-dark);
+  box-shadow: 0 4px 12px rgba(212, 167, 44, 0.3);
 }
 .btn.navy {
   background: var(--navy-2);
@@ -148,6 +169,7 @@ textarea {
 .input,
 .select,
 .textarea {
+  transition: border-color 0.15s, box-shadow 0.15s;
   width: 100%;
   border: 1px solid var(--line);
   background: #fff;
@@ -159,6 +181,17 @@ textarea {
 .select:focus,
 .textarea:focus {
   border-color: var(--navy-3);
+  box-shadow: 0 0 0 3px rgba(38, 50, 122, 0.1);
+}
+.input::placeholder,
+.textarea::placeholder {
+  color: #a3a9c7;
+}
+/* keyboard focus ring (mouse clicks don't show it) */
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 .input:disabled {
   background: #f4f5fb;

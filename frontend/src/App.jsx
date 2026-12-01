@@ -1,11 +1,10 @@
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import AppShell from './components/AppShell'
-import ProtectedRoute from './components/ProtectedRoute'
+import { Loading } from './components/ui'
 import { useAuth, homeFor } from './context/AuthContext'
 
 import Landing from './pages/public/Landing'
-import SignUpStudent from './pages/public/SignUpStudent'
-import SignUpEmployer from './pages/public/SignUpEmployer'
+import SignUp from './pages/public/SignUp'
 import Login from './pages/auth/Login'
 import ForgotPassword from './pages/auth/ForgotPassword'
 import CheckEmail from './pages/auth/CheckEmail'
@@ -46,6 +45,16 @@ const Shell = ({ role }) => (
   </AppShell>
 )
 
+// only lets the given role in. no login -> /login, wrong role -> their own home
+function ProtectedRoute({ role }) {
+  const { user, loading } = useAuth()
+  const location = useLocation()
+  if (loading) return <Loading />
+  if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />
+  if (user.role !== role) return <Navigate to={homeFor(user.role)} replace />
+  return <Outlet />
+}
+
 // logged-in people skip the public pages and go to their own home
 function Public({ children }) {
   const { user, loading } = useAuth()
@@ -69,7 +78,7 @@ function App() {
         path="/signup/student"
         element={
           <Public>
-            <SignUpStudent />
+            <SignUp key="student" role="STUDENT" />
           </Public>
         }
       />
@@ -77,7 +86,7 @@ function App() {
         path="/signup/employer"
         element={
           <Public>
-            <SignUpEmployer />
+            <SignUp key="employer" role="EMPLOYER" />
           </Public>
         }
       />

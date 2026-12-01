@@ -86,7 +86,7 @@ function Schedule() {
                 <h5>{dayShort(d)}</h5>
                 <div className="col" style={{ height: ((WIN_END - WIN_START) / 60) * ROW }}>
                   {freeBlocks(list, d).map(([a, b]) => (
-                    <div key={`f${a}`} className="block free" style={{ top: top(a), height: top(b) - top(a) - 2 }}>
+                    <div key={`f${a}`} className="slot free" style={{ top: top(a), height: top(b) - top(a) - 2 }}>
                       <b>Free</b>
                       {fmtTime(a)} – {fmtTime(b)}
                     </div>
@@ -94,7 +94,7 @@ function Schedule() {
                   {classesOn(list, d).map((c) => (
                     <button
                       key={c.id}
-                      className="block class"
+                      className="slot class"
                       onClick={() => setPicked(c)}
                       style={{
                         top: top(Math.max(toMin(c.startTime), WIN_START)),
