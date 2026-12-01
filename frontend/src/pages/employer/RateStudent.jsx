@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api'
-import Logo from '../../components/Logo'
 import { Avatar, ErrorNote, Loading, Pill } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
 
@@ -45,7 +44,12 @@ function RateStudent() {
     <>
       <div className="topbar">
         <Link to="/employer">
-          <Logo size={26} />
+          <span className="brand">
+            <img src="/logo.png" alt="" />
+            <span>
+              Uni<b>Earn</b>
+            </span>
+          </span>
         </Link>
         <div className="who">
           {user.verified && <Pill color="green">Verified employer</Pill>}

@@ -1,6 +1,5 @@
 import './AppShell.css'
 import { NavLink, useNavigate } from 'react-router-dom'
-import Logo from './Logo'
 import { useAuth } from '../context/AuthContext'
 import { Avatar } from './ui'
 import useFetch from '../utils/useFetch'
@@ -36,9 +35,12 @@ function AppShell({ role, children }) {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <div className="logo">
-          <Logo />
-        </div>
+        <span className="brand">
+          <img src="/logo.png" alt="" />
+          <span>
+            Uni<b>Earn</b>
+          </span>
+        </span>
         <nav className="nav">
           {links.map(([to, label, end, withCount]) => (
             <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? 'active' : '')}>

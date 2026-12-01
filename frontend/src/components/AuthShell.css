@@ -6,7 +6,7 @@
   background: #fff;
 }
 .auth-left {
-  background: var(--navy);
+  background: radial-gradient(circle at 100% 100%, rgba(212, 167, 44, 0.1), transparent 50%), var(--navy);
   color: #fff;
   padding: 48px 50px;
   display: flex;

@@ -23,12 +23,6 @@ export function fmtTime(t) {
 
 export const fmtRange = (a, b) => `${fmtTime(a)} – ${fmtTime(b)}`
 
-// "06:00:00" -> "06:00" for <input type="time">
-export const toInputTime = (t) => {
-  const m = toMin(t)
-  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
-}
-
 export function parseDate(v) {
   if (!v) return null
   if (Array.isArray(v)) return new Date(v[0], v[1] - 1, v[2], v[3] || 0, v[4] || 0)

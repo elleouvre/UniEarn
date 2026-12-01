@@ -55,7 +55,7 @@ export const LevelPill = ({ level }) => (
   <Pill color={String(level).toLowerCase()}>{level.charAt(0) + level.slice(1).toLowerCase()}</Pill>
 )
 
-export const badgeInitials = (skill) =>
+const badgeInitials = (skill) =>
   skill
     .split(/\s+/)
     .map((w) => w.charAt(0).toUpperCase())
@@ -74,14 +74,5 @@ export function Modal({ title, onClose, children }) {
         {children}
       </div>
     </div>
-  )
-}
-
-export function StarRow({ value }) {
-  return (
-    <span>
-      {'★'.repeat(Math.round(value))}
-      {'☆'.repeat(5 - Math.round(value))}
-    </span>
   )
 }

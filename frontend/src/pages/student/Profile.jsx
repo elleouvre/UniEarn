@@ -134,7 +134,7 @@ function Profile() {
             ) : (
               <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                 {bs.slice(0, 3).map((b) => (
-                  <div key={b.id} style={{ textAlign: 'center', fontSize: 11, color: 'var(--muted)', width: 80 }}>
+                  <div key={b.id} style={{ textAlign: 'center', fontSize: 11, color: 'var(--muted)', width: 72 }}>
                     <BadgeCircle badge={b} size="sm" />
                     <div style={{ marginTop: 4 }}>{b.skill}</div>
                   </div>

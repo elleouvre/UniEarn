@@ -31,7 +31,7 @@
   background-image: linear-gradient(var(--line) 1px, transparent 1px);
   background-size: 100% 44px;
 }
-.block {
+.slot {
   position: absolute;
   left: 3px;
   right: 3px;
@@ -42,19 +42,19 @@
   border: 0;
   text-align: left;
 }
-.block b {
+.slot b {
   display: block;
   font-size: 12px;
 }
-.block.class {
+.slot.class {
   background: #dde1fb;
   color: var(--navy-2);
   cursor: pointer;
 }
-.block.class:hover {
+.slot.class:hover {
   outline: 2px solid var(--navy-3);
 }
-.block.free {
+.slot.free {
   background: #dff5e7;
   color: var(--green);
 }
